@@ -1,0 +1,550 @@
+/* ==========================================================================
+   VillageScene — Handcrafted Winter-Night Gingerbread Village Styles
+   ========================================================================== */
+
+.village-scene {
+  --snow-far-top: #4b628c;
+  --snow-far-bot: #273759;
+  --snow-mid-top: #7d96be;
+  --snow-mid-bot: #3d5278;
+  --snow-front-top: #d9e7f7;
+  --snow-front-mid: #9bb4d4;
+  --snow-front-bot: #5c769d;
+  --snow-icing-edge: #f5faff;
+  --lane-top: #b8cde6;
+  --lane-bot: #7d96b8;
+  --pine-dark: #153130;
+  --pine-mid: #1f4844;
+  --pine-frost: #cce0f4;
+  --window-unlit-top: #50668a;
+  --window-unlit-mid: #324464;
+  --window-unlit-bot: #1f2b42;
+  --window-unlit-sheen: rgba(205, 226, 255, 0.24);
+  --lantern-halo-opacity: 0.92;
+  --lantern-glass-opacity: 1;
+  --ground-glow-opacity: 0.9;
+  --blizzard-haze-opacity: 0;
+  --scene-brightness: 1;
+  --smoke-color: rgba(235, 243, 255, 0.56);
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: filter 0.65s ease;
+}
+
+/* Weather mode palettes */
+.village-scene[data-weather='day'] {
+  --snow-far-top: #d6e9f8;
+  --snow-far-bot: #a6c9e8;
+  --snow-mid-top: #edf6fd;
+  --snow-mid-bot: #c3ddf3;
+  --snow-front-top: #ffffff;
+  --snow-front-mid: #e6f2fc;
+  --snow-front-bot: #bed9f0;
+  --snow-icing-edge: #ffffff;
+  --lane-top: #f2f8fe;
+  --lane-bot: #cfe3f5;
+  --pine-dark: #255852;
+  --pine-mid: #34736b;
+  --pine-frost: #ffffff;
+  --window-unlit-top: #9bc3e4;
+  --window-unlit-mid: #6e9cc4;
+  --window-unlit-bot: #4b749c;
+  --window-unlit-sheen: rgba(255, 255, 255, 0.45);
+  --lantern-halo-opacity: 0.22;
+  --lantern-glass-opacity: 0.58;
+  --ground-glow-opacity: 0.42;
+  --blizzard-haze-opacity: 0;
+  --scene-brightness: 1.07;
+  --smoke-color: rgba(255, 255, 255, 0.72);
+}
+
+.village-scene[data-weather='blizzard'] {
+  --snow-far-top: #5e789e;
+  --snow-far-bot: #34486b;
+  --snow-mid-top: #90accf;
+  --snow-mid-bot: #4f688f;
+  --snow-front-top: #dceaf7;
+  --snow-front-mid: #a4bddb;
+  --snow-front-bot: #657fa4;
+  --snow-icing-edge: #f3f9ff;
+  --lane-top: #c2d7ec;
+  --lane-bot: #85a0c2;
+  --pine-dark: #1d3c42;
+  --pine-mid: #2a5359;
+  --pine-frost: #e3f0fc;
+  --window-unlit-top: #627b9e;
+  --window-unlit-mid: #3f5578;
+  --window-unlit-bot: #273752;
+  --window-unlit-sheen: rgba(226, 240, 255, 0.34);
+  --lantern-halo-opacity: 1;
+  --lantern-glass-opacity: 1;
+  --ground-glow-opacity: 1;
+  --blizzard-haze-opacity: 0.52;
+  --scene-brightness: 0.98;
+  --smoke-color: rgba(225, 239, 255, 0.65);
+}
+
+.village-scene__svg {
+  width: 100%;
+  height: auto;
+  max-height: 86vh;
+  min-height: 220px;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+  filter: brightness(var(--scene-brightness));
+  transition: filter 0.65s ease;
+}
+
+/* Ensure bottom snow fills viewport cleanly on tall or ultra-wide displays */
+@media (min-aspect-ratio: 2/1) {
+  .village-scene__svg {
+    height: 84vh;
+    width: auto;
+    min-width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .village-scene {
+    padding-bottom: 58px;
+    transition: filter 0.65s ease, padding-bottom 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .village-scene::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 60px;
+    background: linear-gradient(180deg, var(--snow-front-mid) 0%, var(--snow-front-bot) 100%);
+    pointer-events: none;
+    transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1), background 0.65s ease;
+  }
+
+  .app-shell[data-note-open='true'] .village-scene {
+    padding-bottom: 242px;
+  }
+
+  .app-shell[data-note-open='true'] .village-scene::after {
+    height: 244px;
+  }
+
+  .village-scene__svg {
+    position: relative;
+    z-index: 1;
+    max-height: 70vh;
+  }
+}
+
+/* Smooth palette transitions on snow & foliage */
+.village-scene .snow-shape,
+.village-scene .pine-shape,
+.village-scene .blizzard-haze {
+  transition: fill 0.65s ease, opacity 0.65s ease;
+}
+
+.village-scene .blizzard-haze {
+  opacity: var(--blizzard-haze-opacity);
+}
+
+/* ==========================================================================
+   Interactive Gingerbread Houses
+   ========================================================================== */
+
+.village-house {
+  pointer-events: auto;
+  cursor: pointer;
+  outline: none;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+}
+
+.village-house:hover {
+  transform: translateY(-5px) scale(1.012);
+  filter: drop-shadow(0 0 14px rgba(255, 210, 105, 0.32));
+}
+
+.village-house:focus-visible {
+  transform: translateY(-6px) scale(1.018);
+  filter: drop-shadow(0 0 18px rgba(255, 214, 112, 0.72));
+}
+
+.village-house[data-selected='true'] {
+  transform: translateY(-4px);
+  filter: drop-shadow(0 0 16px rgba(255, 206, 98, 0.5));
+}
+
+.village-house:active {
+  transform: translateY(-1px) scale(0.995);
+}
+
+/* Keep house interaction calm when mini-game is active */
+.village-scene--game-active .village-house:hover {
+  transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   Window Glow & Cozy Hearth Flicker
+   ========================================================================== */
+
+.window-pane {
+  transition: opacity 0.45s ease, fill 0.45s ease;
+}
+
+.window-lit-layer {
+  opacity: 0;
+  transition: opacity 0.48s ease;
+}
+
+.village-house[data-lit='true'] .window-lit-layer {
+  opacity: 1;
+  animation: hearth-flicker 4.4s ease-in-out infinite;
+}
+
+.village-house[data-house-id='cocoa-inn'][data-lit='true'] .window-lit-layer {
+  animation-delay: -1.1s;
+  animation-duration: 5.1s;
+}
+
+.village-house[data-house-id='clock-tower'][data-lit='true'] .window-lit-layer {
+  animation-delay: -2.2s;
+  animation-duration: 4.8s;
+}
+
+.village-house[data-house-id='candy-shop'][data-lit='true'] .window-lit-layer {
+  animation-delay: -0.7s;
+  animation-duration: 4.2s;
+}
+
+.village-house[data-house-id='post-office'][data-lit='true'] .window-lit-layer {
+  animation-delay: -2.9s;
+  animation-duration: 4.9s;
+}
+
+.window-halo {
+  opacity: 0;
+  transition: opacity 0.55s ease;
+  pointer-events: none;
+}
+
+.village-house[data-lit='true'] .window-halo {
+  opacity: 0.92;
+  animation: halo-breathe 4.4s ease-in-out infinite;
+}
+
+.village-scene[data-weather='day'] .village-house[data-lit='true'] .window-halo {
+  opacity: 0.42;
+}
+
+/* Ground golden snow glow pools beneath lit houses */
+.ground-glow-pool {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.55s ease;
+}
+
+.ground-glow-pool[data-lit='true'] {
+  opacity: var(--ground-glow-opacity);
+  animation: halo-breathe 4.6s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   Celebratory Recently-Lit Golden Shimmer
+   ========================================================================== */
+
+.celebration-burst {
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: celebration-ring 1.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.celebration-sparkle {
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sparkle-twinkle 1.4s ease-in-out infinite;
+}
+
+.celebration-sparkle--b {
+  animation-delay: 0.22s;
+}
+
+.celebration-sparkle--c {
+  animation-delay: 0.44s;
+}
+
+.celebration-sparkle--d {
+  animation-delay: 0.66s;
+}
+
+/* ==========================================================================
+   Curling Chimney Smoke (Normal vs. Windy Blizzard)
+   ========================================================================== */
+
+.smoke-puff {
+  fill: var(--smoke-color);
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: smoke-curl 5.6s ease-out infinite;
+}
+
+.smoke-puff--2 {
+  animation-delay: -1.4s;
+}
+
+.smoke-puff--3 {
+  animation-delay: -2.8s;
+}
+
+.smoke-puff--4 {
+  animation-delay: -4.2s;
+}
+
+.village-scene[data-weather='blizzard'] .smoke-puff {
+  animation-name: smoke-blizzard;
+  animation-duration: 2.35s;
+}
+
+.village-scene[data-weather='blizzard'] .smoke-puff--2 {
+  animation-delay: -0.58s;
+}
+
+.village-scene[data-weather='blizzard'] .smoke-puff--3 {
+  animation-delay: -1.16s;
+}
+
+.village-scene[data-weather='blizzard'] .smoke-puff--4 {
+  animation-delay: -1.74s;
+}
+
+/* ==========================================================================
+   Candy-Cane Streetlamps
+   ========================================================================== */
+
+.streetlamp-halo {
+  opacity: var(--lantern-halo-opacity);
+  transition: opacity 0.65s ease;
+  animation: lantern-pulse 3.8s ease-in-out infinite;
+}
+
+.streetlamp:nth-of-type(even) .streetlamp-halo {
+  animation-delay: -1.7s;
+  animation-duration: 4.3s;
+}
+
+.village-scene[data-weather='blizzard'] .streetlamp-halo {
+  animation: lantern-blizzard-flicker 1.9s ease-in-out infinite;
+}
+
+.streetlamp-glass {
+  opacity: var(--lantern-glass-opacity);
+  transition: opacity 0.65s ease;
+}
+
+/* ==========================================================================
+   House Hover / Focus Nameplate Tooltip
+   ========================================================================== */
+
+.house-nameplate {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(6px);
+  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.village-house:hover .house-nameplate,
+.village-house:focus-visible .house-nameplate,
+.village-house[data-selected='true'] .house-nameplate {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.village-scene--game-active .village-house:hover .house-nameplate {
+  opacity: 0.72;
+}
+
+.house-nameplate__bg {
+  fill: rgba(34, 21, 18, 0.9);
+  stroke: rgba(255, 221, 152, 0.72);
+  stroke-width: 1.4;
+}
+
+.village-scene[data-weather='day'] .house-nameplate__bg {
+  fill: rgba(54, 30, 20, 0.9);
+  stroke: rgba(255, 240, 210, 0.88);
+}
+
+.house-nameplate__text {
+  fill: #fff7e6;
+  font-family: var(--font-display, 'Fraunces', Georgia, serif);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* ==========================================================================
+   Keyframes
+   ========================================================================== */
+
+@keyframes hearth-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  24% {
+    opacity: 0.94;
+  }
+  48% {
+    opacity: 1;
+  }
+  67% {
+    opacity: 0.91;
+  }
+  83% {
+    opacity: 0.98;
+  }
+}
+
+@keyframes halo-breathe {
+  0%,
+  100% {
+    opacity: 0.88;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes smoke-curl {
+  0% {
+    transform: translate(0px, 0px) scale(0.45);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.72;
+  }
+  48% {
+    transform: translate(11px, -38px) scale(0.95);
+    opacity: 0.56;
+  }
+  78% {
+    transform: translate(22px, -74px) scale(1.38);
+    opacity: 0.24;
+  }
+  100% {
+    transform: translate(32px, -104px) scale(1.72);
+    opacity: 0;
+  }
+}
+
+@keyframes smoke-blizzard {
+  0% {
+    transform: translate(0px, 0px) scale(0.42);
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.75;
+  }
+  52% {
+    transform: translate(48px, -24px) scale(1.05);
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate(106px, -46px) scale(1.78);
+    opacity: 0;
+  }
+}
+
+@keyframes lantern-pulse {
+  0%,
+  100% {
+    opacity: var(--lantern-halo-opacity);
+  }
+  50% {
+    opacity: calc(var(--lantern-halo-opacity) * 0.82);
+  }
+}
+
+@keyframes lantern-blizzard-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.78;
+  }
+  55% {
+    opacity: 0.96;
+  }
+  78% {
+    opacity: 0.72;
+  }
+}
+
+@keyframes celebration-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  20% {
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.52;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.16);
+  }
+}
+
+@keyframes sparkle-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.65) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.22) rotate(18deg);
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .smoke-puff,
+  .village-house[data-lit='true'] .window-lit-layer,
+  .village-house[data-lit='true'] .window-halo,
+  .ground-glow-pool[data-lit='true'],
+  .streetlamp-halo,
+  .celebration-burst,
+  .celebration-sparkle {
+    animation: none !important;
+  }
+
+  .smoke-puff--2 {
+    opacity: 0.42;
+    transform: translate(8px, -28px) scale(0.85);
+  }
+
+  .smoke-puff--3 {
+    opacity: 0.22;
+    transform: translate(16px, -54px) scale(1.15);
+  }
+}

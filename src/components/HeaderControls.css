@@ -1,0 +1,401 @@
+/* HeaderControls — Zero-Clutter Floating Glassmorphic Top HUD Bar */
+
+.header-controls {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-header, 45);
+  padding:
+    max(10px, env(safe-area-inset-top, 10px))
+    max(16px, env(safe-area-inset-right, 16px))
+    0
+    max(16px, env(safe-area-inset-left, 16px));
+  pointer-events: none;
+}
+
+.header-bar {
+  pointer-events: auto;
+  max-width: var(--header-max-width, 1240px);
+  margin: 0 auto;
+  padding: 8px 14px;
+  border-radius: var(--radius-lg, 20px);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(var(--glass-blur, 16px));
+  -webkit-backdrop-filter: blur(var(--glass-blur, 16px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition:
+    background var(--transition-theme),
+    border-color var(--transition-theme),
+    box-shadow var(--transition-theme);
+}
+
+/* Left: Village Title + Lit Counter Pill */
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.header-brand-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.header-emblem {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  color: var(--accent-gold);
+  filter: drop-shadow(0 0 8px var(--accent-gold-glow));
+}
+
+.header-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 1.45vw, 1.3rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.header-lit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-border);
+  color: var(--pill-text);
+  font-size: 0.775rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    background var(--transition-ui),
+    border-color var(--transition-ui),
+    color var(--transition-ui),
+    box-shadow var(--transition-ui);
+}
+
+.header-lit-pill.is-all-lit {
+  box-shadow: 0 0 16px var(--accent-gold-glow);
+  border-color: var(--accent-gold-strong);
+}
+
+.header-lit-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-gold);
+  box-shadow: 0 0 8px var(--accent-gold-glow);
+  flex-shrink: 0;
+}
+
+.header-lit-pill.is-none-lit .header-lit-dot {
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+/* Center: 3-Way Segmented Weather Toggle */
+.weather-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--control-bg);
+  border: 1px solid var(--glass-border);
+  flex-shrink: 0;
+}
+
+.weather-toggle__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  font-size: 0.83rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background var(--transition-ui),
+    border-color var(--transition-ui),
+    color var(--transition-ui),
+    box-shadow var(--transition-ui),
+    transform 0.16s var(--ease-smooth);
+}
+
+.weather-toggle__btn:hover:not(.is-active) {
+  background: var(--control-hover);
+  color: var(--text-primary);
+}
+
+.weather-toggle__btn:active {
+  transform: scale(0.97);
+}
+
+.weather-toggle__btn.is-active {
+  background: var(--control-active-bg);
+  border-color: var(--control-active-border);
+  color: var(--control-active-text);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+}
+
+.weather-toggle__icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+/* Right: Mute Toggle & Mini-Game Action Button */
+.header-utility {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.mute-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  background: var(--control-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--text-primary);
+  flex-shrink: 0;
+  transition:
+    background var(--transition-ui),
+    border-color var(--transition-ui),
+    color var(--transition-ui),
+    transform 0.16s var(--ease-smooth);
+}
+
+.mute-btn:hover {
+  background: var(--control-hover);
+  border-color: var(--glass-border-strong);
+}
+
+.mute-btn:active {
+  transform: scale(0.95);
+}
+
+.mute-btn.is-muted {
+  color: var(--text-muted);
+}
+
+.mute-btn__icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* Festive Warm-Gold Action Button */
+.game-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  background: var(--cta-bg);
+  color: var(--text-on-accent);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: var(--cta-shadow);
+  transition:
+    background var(--transition-ui),
+    box-shadow var(--transition-ui),
+    transform 0.16s var(--ease-smooth),
+    filter 0.16s ease;
+}
+
+.game-cta-btn:hover {
+  background: var(--cta-bg-hover);
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+}
+
+.game-cta-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.game-cta-btn.is-active {
+  background: var(--cta-active-bg);
+  color: var(--cta-active-text);
+  box-shadow: var(--cta-active-shadow);
+}
+
+.game-cta-btn.is-active:hover {
+  background: var(--cta-active-bg);
+  filter: brightness(1.06);
+}
+
+.game-cta-btn__icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* Compact Desktop / Tablet */
+@media (max-width: 1024px) {
+  .header-bar {
+    padding: 8px 12px;
+    gap: 10px;
+  }
+
+  .weather-toggle__btn {
+    padding: 0 10px;
+    font-size: 0.8rem;
+  }
+
+  .game-cta-btn {
+    padding: 0 13px;
+    font-size: 0.82rem;
+  }
+}
+
+/* Mobile Layout (<= 768px): Crisp 2-row compact HUD */
+@media (max-width: 768px) {
+  .header-controls {
+    padding:
+      max(10px, env(safe-area-inset-top, 10px))
+      max(12px, env(safe-area-inset-right, 12px))
+      0
+      max(12px, env(safe-area-inset-left, 12px));
+  }
+
+  .header-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 10px;
+    padding: 9px 11px;
+    border-radius: var(--radius-md, 16px);
+  }
+
+  .header-brand {
+    grid-column: 1;
+    grid-row: 1;
+    gap: 7px;
+  }
+
+  .header-utility {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 6px;
+  }
+
+  .weather-toggle {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    padding: 3px;
+  }
+
+  .weather-toggle__btn {
+    width: 100%;
+    min-height: 38px;
+    padding: 0 8px;
+    font-size: 0.8rem;
+  }
+
+  .mute-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .game-cta-btn {
+    min-height: 38px;
+    padding: 0 12px;
+    font-size: 0.8rem;
+  }
+}
+
+/* Small Mobile (<= 480px): Ultra-clean fit down to 360px viewports */
+@media (max-width: 480px) {
+  .header-controls {
+    padding:
+      max(8px, env(safe-area-inset-top, 8px))
+      max(8px, env(safe-area-inset-right, 8px))
+      0
+      max(8px, env(safe-area-inset-left, 8px));
+  }
+
+  .header-bar {
+    padding: 8px 9px;
+    gap: 7px 8px;
+  }
+
+  .header-brand {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+
+  .header-emblem {
+    display: none;
+  }
+
+  .header-title {
+    font-size: 0.94rem;
+  }
+
+  .header-lit-pill {
+    padding: 3px 8px;
+    font-size: 0.69rem;
+    gap: 5px;
+  }
+
+  .header-lit-dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .game-cta-btn {
+    padding: 0 10px;
+    gap: 5px;
+    font-size: 0.74rem;
+  }
+
+  .game-cta-btn__icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  .weather-toggle__btn {
+    padding: 0 6px;
+    gap: 4px;
+    font-size: 0.75rem;
+  }
+
+  .weather-toggle__icon {
+    width: 14px;
+    height: 14px;
+  }
+}

@@ -1,0 +1,457 @@
+/* AtmosphereLayer — Sky Gradients, Aurora, Celestial Bodies, Clouds & Depth Canvases */
+
+.atmosphere-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Sky Backdrop Container (behind back canvas and village stage) */
+.atmosphere-sky {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-sky, 0);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Smoothly cross-fading weather sky gradients */
+.atmosphere-gradient {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+.atmosphere-gradient.is-active {
+  opacity: 1;
+}
+
+.atmosphere-gradient--day {
+  background: linear-gradient(
+    180deg,
+    #5f9fd9 0%,
+    #88bee9 28%,
+    #c6dff2 56%,
+    #efd6bc 80%,
+    #fce4c4 100%
+  );
+}
+
+.atmosphere-gradient--night {
+  background: linear-gradient(
+    180deg,
+    #0b1026 0%,
+    #111a38 30%,
+    #182447 58%,
+    #242648 80%,
+    #292646 100%
+  );
+}
+
+.atmosphere-gradient--blizzard {
+  background: linear-gradient(
+    180deg,
+    #111a2c 0%,
+    #18253a 32%,
+    #1f2e45 60%,
+    #2a3b52 82%,
+    #324359 100%
+  );
+}
+
+/* Warm horizon glow that frames the gingerbread cottages */
+.atmosphere-horizon-glow {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -14%;
+  height: 52%;
+  border-radius: 50%;
+  filter: blur(48px);
+  opacity: 0.72;
+  transition: background 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.95s ease;
+}
+
+.atmosphere-sky[data-mode='day'] .atmosphere-horizon-glow {
+  background: radial-gradient(
+    ellipse at 50% 62%,
+    rgba(255, 224, 172, 0.65) 0%,
+    rgba(255, 211, 158, 0.25) 48%,
+    transparent 74%
+  );
+}
+
+.atmosphere-sky[data-mode='night'] .atmosphere-horizon-glow {
+  background: radial-gradient(
+    ellipse at 50% 65%,
+    rgba(248, 179, 96, 0.22) 0%,
+    rgba(130, 88, 134, 0.16) 46%,
+    transparent 74%
+  );
+}
+
+.atmosphere-sky[data-mode='blizzard'] .atmosphere-horizon-glow {
+  background: radial-gradient(
+    ellipse at 50% 65%,
+    rgba(166, 206, 236, 0.24) 0%,
+    rgba(88, 122, 158, 0.16) 48%,
+    transparent 74%
+  );
+}
+
+/* Subtle Northern Aurora Veil (vivid in Cozy Night, faint in Blizzard) */
+.atmosphere-aurora {
+  position: absolute;
+  inset: -8% -12% 38% -12%;
+  opacity: 0;
+  transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  mix-blend-mode: screen;
+  filter: blur(36px);
+}
+
+.atmosphere-sky[data-mode='night'] .atmosphere-aurora {
+  opacity: 0.56;
+}
+
+.atmosphere-sky[data-mode='blizzard'] .atmosphere-aurora {
+  opacity: 0.14;
+}
+
+.atmosphere-aurora__ribbon {
+  position: absolute;
+  border-radius: 50%;
+  transform-origin: center;
+}
+
+.atmosphere-aurora__ribbon--one {
+  top: 6%;
+  left: 6%;
+  width: 68%;
+  height: 48%;
+  background: linear-gradient(
+    112deg,
+    rgba(64, 214, 184, 0) 6%,
+    rgba(92, 234, 202, 0.34) 36%,
+    rgba(128, 178, 255, 0.26) 66%,
+    rgba(167, 139, 250, 0) 94%
+  );
+  animation: auroraDriftOne 24s ease-in-out infinite alternate;
+}
+
+.atmosphere-aurora__ribbon--two {
+  top: 14%;
+  right: 4%;
+  width: 62%;
+  height: 44%;
+  background: linear-gradient(
+    130deg,
+    rgba(167, 139, 250, 0) 10%,
+    rgba(154, 132, 245, 0.28) 44%,
+    rgba(102, 224, 198, 0.22) 72%,
+    rgba(255, 192, 146, 0) 94%
+  );
+  animation: auroraDriftTwo 30s ease-in-out infinite alternate;
+}
+
+/* Celestial Bodies (Winter Sun, Crescent Moon, Storm Moon Halo) */
+.atmosphere-celestial {
+  position: absolute;
+  top: clamp(78px, 12vh, 132px);
+  right: clamp(22px, 11vw, 168px);
+  width: clamp(72px, 8vw, 108px);
+  height: clamp(72px, 8vw, 108px);
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+/* Winter Morning Sun */
+.atmosphere-celestial--sun {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(0.86);
+}
+
+.atmosphere-sky[data-mode='day'] .atmosphere-celestial--sun {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.atmosphere-sun-core {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 42% 40%,
+    #fffdf4 0%,
+    #fff0c2 46%,
+    #ffd180 78%,
+    rgba(255, 200, 118, 0.15) 100%
+  );
+  box-shadow:
+    0 0 28px rgba(255, 232, 168, 0.85),
+    0 0 72px rgba(255, 206, 130, 0.56),
+    0 0 135px rgba(255, 214, 162, 0.35);
+}
+
+.atmosphere-sun-halo {
+  position: absolute;
+  inset: -42%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 241, 200, 0.42) 0%,
+    rgba(255, 221, 164, 0.16) 44%,
+    transparent 72%
+  );
+  animation: celestialPulse 8s ease-in-out infinite;
+}
+
+/* Cozy Night Luminous Crescent Moon */
+.atmosphere-celestial--moon {
+  opacity: 0;
+  transform: translate3d(0, -18px, 0) scale(0.88);
+}
+
+.atmosphere-sky[data-mode='night'] .atmosphere-celestial--moon {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.atmosphere-moon-halo {
+  position: absolute;
+  inset: -46%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 244, 214, 0.34) 0%,
+    rgba(182, 206, 255, 0.14) 44%,
+    transparent 72%
+  );
+  animation: celestialPulse 9.5s ease-in-out infinite;
+}
+
+.atmosphere-moon-svg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 18px rgba(255, 242, 204, 0.55));
+}
+
+/* Blizzard Veiled Diffused Moon Glow */
+.atmosphere-celestial--storm-moon {
+  opacity: 0;
+  transform: translate3d(-6px, -6px, 0) scale(0.94);
+}
+
+.atmosphere-sky[data-mode='blizzard'] .atmosphere-celestial--storm-moon {
+  opacity: 0.85;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.atmosphere-storm-halo {
+  position: absolute;
+  inset: -65%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(222, 238, 255, 0.42) 0%,
+    rgba(164, 198, 228, 0.22) 34%,
+    rgba(116, 152, 188, 0.08) 58%,
+    transparent 76%
+  );
+  filter: blur(10px);
+  animation: stormVeilPulse 6.5s ease-in-out infinite;
+}
+
+/* Drifting Frosted Clouds */
+.atmosphere-clouds {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transition: opacity 0.9s ease;
+}
+
+.atmosphere-sky[data-mode='day'] .atmosphere-clouds {
+  opacity: 0.82;
+}
+
+.atmosphere-sky[data-mode='night'] .atmosphere-clouds {
+  opacity: 0.18;
+}
+
+.atmosphere-sky[data-mode='blizzard'] .atmosphere-clouds {
+  opacity: 0.54;
+}
+
+.atmosphere-cloud {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(22px);
+  will-change: transform;
+}
+
+.atmosphere-sky[data-mode='day'] .atmosphere-cloud {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(241, 247, 255, 0.34) 100%
+  );
+}
+
+.atmosphere-sky[data-mode='night'] .atmosphere-cloud {
+  background: linear-gradient(
+    180deg,
+    rgba(140, 164, 214, 0.26) 0%,
+    rgba(72, 92, 146, 0.08) 100%
+  );
+}
+
+.atmosphere-sky[data-mode='blizzard'] .atmosphere-cloud {
+  background: linear-gradient(
+    180deg,
+    rgba(166, 196, 224, 0.4) 0%,
+    rgba(74, 102, 134, 0.18) 100%
+  );
+}
+
+.atmosphere-cloud--1 {
+  top: 13%;
+  left: -18%;
+  width: clamp(220px, 30vw, 440px);
+  height: clamp(54px, 6.5vw, 96px);
+  animation: cloudDrift 56s linear infinite;
+}
+
+.atmosphere-cloud--2 {
+  top: 26%;
+  left: -22%;
+  width: clamp(260px, 34vw, 520px);
+  height: clamp(60px, 7.5vw, 112px);
+  animation: cloudDrift 74s linear -28s infinite;
+}
+
+.atmosphere-cloud--3 {
+  top: 39%;
+  left: -16%;
+  width: clamp(190px, 24vw, 360px);
+  height: clamp(46px, 5.5vw, 82px);
+  animation: cloudDrift 64s linear -46s infinite;
+}
+
+.atmosphere-sky[data-mode='blizzard'] .atmosphere-cloud--1 {
+  animation-duration: 24s;
+}
+
+.atmosphere-sky[data-mode='blizzard'] .atmosphere-cloud--2 {
+  animation-duration: 30s;
+}
+
+.atmosphere-sky[data-mode='blizzard'] .atmosphere-cloud--3 {
+  animation-duration: 20s;
+}
+
+/* Blizzard Storm Mist Band */
+.atmosphere-blizzard-haze {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    linear-gradient(
+      115deg,
+      rgba(195, 220, 245, 0.06) 0%,
+      rgba(195, 220, 245, 0.14) 45%,
+      rgba(155, 188, 220, 0.05) 100%
+    ),
+    radial-gradient(
+      ellipse at 50% 95%,
+      rgba(202, 224, 245, 0.22) 0%,
+      transparent 60%
+    );
+  transition: opacity 0.85s ease;
+}
+
+.atmosphere-sky[data-mode='blizzard'] .atmosphere-blizzard-haze {
+  opacity: 1;
+}
+
+/* Dual Depth Canvases (back: stars + far snow, front: mid/near bokeh snow + cursor sparkles) */
+.atmosphere-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.atmosphere-canvas--back {
+  z-index: var(--z-atmosphere-back, 1);
+}
+
+.atmosphere-canvas--front {
+  z-index: var(--z-atmosphere-front, 6);
+}
+
+@keyframes auroraDriftOne {
+  0% {
+    transform: translate3d(-4%, -2%, 0) rotate(-4deg) scaleX(1);
+  }
+  100% {
+    transform: translate3d(7%, 4%, 0) rotate(3deg) scaleX(1.12);
+  }
+}
+
+@keyframes auroraDriftTwo {
+  0% {
+    transform: translate3d(5%, 2%, 0) rotate(4deg) scaleY(0.95);
+  }
+  100% {
+    transform: translate3d(-6%, -3%, 0) rotate(-3deg) scaleY(1.1);
+  }
+}
+
+@keyframes celestialPulse {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.82;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes stormVeilPulse {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.95;
+  }
+}
+
+@keyframes cloudDrift {
+  0% {
+    transform: translate3d(-25vw, 0, 0);
+  }
+  100% {
+    transform: translate3d(135vw, 0, 0);
+  }
+}
+
+@media (max-width: 768px) {
+  .atmosphere-celestial {
+    top: clamp(128px, 18vh, 160px);
+    right: clamp(16px, 7vw, 48px);
+    width: 68px;
+    height: 68px;
+  }
+}
